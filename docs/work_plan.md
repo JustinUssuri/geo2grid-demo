@@ -93,4 +93,5 @@ These are templates Codex can copy-paste when creating new entries.
 - [x] Updated Demo2 architecture diagram (`docs/architecture.mmd`) to focus on inputs, model setup (math + params), 3-node core, and outputs; removed Demo1 dependency.
 - [x] Clarified concept notes (RES baseline cap rationale, DC flow intuition, handling unmet load/curtailment) to unblock newcomers.
 - [x] Added project scaffold: `configs/demo2_toy.yml`, `src/demo2_model.py` placeholder, empty `data/` and `results/` with `.gitkeep`, plus `docs/structure.md`.
+- [x] Drafted minimal math formulation (params, variables, constraints, objective) in `docs/design.md`; still need to align variable names with configs and code.
 - Notes: math formulation, toy parameters, and implementation path choice still pending (see Active Focus).
