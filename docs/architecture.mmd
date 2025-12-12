@@ -1,0 +1,45 @@
+```mermaid
+flowchart LR
+    subgraph Inputs["Inputs (config)"]
+        loads["Node loads L_n(t)"]
+        baseGen["Baseline generation options G_base_n(t)"]
+        resFactors["Resource factors α_A, α_B, α_C"]
+        lineCaps["Line limits F_max and reactance"]
+        timeSlices["Time slices (single step or few slices)"]
+    end
+
+    subgraph Build["Model setup"]
+        impl["Implementation path: Python script or PyPSA"]
+        params["Toy parameter file (CSV or YAML)"]
+        math["Math formulation: power balance, DC flow, objective"]
+    end
+
+    subgraph Demo2["Demo2 core"]
+        subgraph Network["3-node network"]
+            A["Node A"] --- B["Node B"]
+            B --- C["Node C"]
+            A --- C
+        end
+        resCap["RES cap per node: G_RES_n = α_n * G_RES_bar"]
+        balance["Balance: baseline + RES + net imports - load - unmet = 0"]
+        dcflow["DC line equations with |flow| <= F_max"]
+        unmet["Unmet load U_n(t) penalized in objective"]
+    end
+
+    subgraph Outputs["Outputs and docs"]
+        results["RES use, unmet load, line flows or congestion"]
+        plots["Quick tables or plots"]
+        readme["README and docs updates"]
+    end
+
+    loads --> balance
+    baseGen --> balance
+    resFactors --> resCap --> balance
+    lineCaps --> dcflow --> balance
+    timeSlices --> balance
+    impl --> Demo2
+    params --> Demo2
+    math --> Demo2
+    balance --> results --> plots --> readme
+    dcflow --> results
+```
