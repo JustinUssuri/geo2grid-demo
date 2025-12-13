@@ -29,9 +29,9 @@ Goal: Have a clean conceptual model for a 3-node A–B–C power system that can
 - [x] Define node components (load, baseline gen, RES, unmet load)
 - [x] Define mapping: external siting results → node resource quality factors (α_A, α_B, α_C)
 - [x] Create `demo2_design.md` with v0.1 conceptual model
-- [ ] Add simple mathematical formulation (variables / constraints / objective)
+- [x] Add simple mathematical formulation (variables / constraints / objective)
 - [ ] Add rough numeric example (toy numbers for loads, capacities)
-- [ ] Decide implementation path: custom Python vs PyPSA
+- [x] Decide implementation path: custom Python vs PyPSA
 
 ---
 
@@ -40,7 +40,7 @@ Goal: Have a clean conceptual model for a 3-node A–B–C power system that can
 Goal: A tiny but running model (or script) that reflects the conceptual design.
 
 - [ ] Implement 3-node + 3-line network in code (Python or PyPSA)
-- [ ] Define a small input file for node loads and line capacities (e.g. CSV or YAML)
+- [x] Define a small input file for node loads and line capacities (e.g. CSV or YAML)
 - [ ] Read node-level resource factors α_n from a simple config
 - [ ] Run a tiny scenario (single time step or 2–3 representative time slices)
 - [ ] Produce 1–2 simple result plots / tables
@@ -68,9 +68,9 @@ Goal: Make Demo2 useful as a **storytelling and application** tool.
 > This section should contain **at most 3–5 active tasks**.  
 > When something is done, move it to the relevant milestone section and replace it with a new small task.
 
-- [ ] Finalise **math formulation** subsection in `demo2_design.md`
-- [ ] Create a tiny toy parameter file for Demo2 (node loads + line capacities)
-- [ ] Decide and write down: *“First implementation path”* (pure Python vs PyPSA) in a short note
+- [ ] Flesh out `build_model` with incidence/balance placeholders and a simple self-check print (no solver yet).
+- [ ] Add a lightweight CLI/run mode to print parsed caps/loads/alphas for sanity checks.
+- [ ] Draft a short README/notes snippet on env setup (`conda env create -f environment.yml`) and running tests (`pytest tests/test_params.py`).
 
 ---
 
@@ -88,6 +88,16 @@ These are templates Codex can copy-paste when creating new entries.
 ---
 
 ## 4. Daily Log
+
+### 2025-12-14
+- [x] Rebuilt YAML parsing with pydantic models (globals/nodes/lines/time_slices), keeping the dict interface stable for `demo2_model.py`.
+- [x] Added `environment.yml` (conda, pydantic, PyYAML, pytest) and a pytest smoke test (`tests/test_params.py`) covering valid config and bad line endpoints; fixed imports for tests.
+- [x] Confirmed pytest smoke run passes after updating env.
+
+### 2025-12-13
+- [x] Agreed on a minimal v0 route (single slice, YAML-only inputs, pure Python skeleton, unmet-load penalty objective) to validate the data-to-constraint flow before adding solver/multi-period complexity.
+- [x] Updated the week’s focus to align `docs/design.md` with the toy parameters and to stub YAML loading/model structures in `src/demo2_model.py` per the v0 plan.
+- [x] Switched RES caps to node-level static installable values (`nodes.*.res_cap`) with alpha derate; removed global RES baseline and reflected the change in design and scaffold notes.
 
 ### 2025-12-12
 - [x] Updated Demo2 architecture diagram (`docs/architecture.mmd`) to focus on inputs, model setup (math + params), 3-node core, and outputs; removed Demo1 dependency.

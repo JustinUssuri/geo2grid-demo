@@ -2,21 +2,23 @@
 # Adjust numbers freely; this file is a starting point for code wiring.
 
 globals:
-  g_res_baseline: 20        # MW, baseline RES cap before scaling by alpha
   penalty_unserved: 1000    # $/MWh, large to discourage unmet load
 
 nodes:
   A:
     load: 10
     alpha: 0.9
+    res_cap: 25             # MW, static installable cap before alpha derate
     base_gen_max: 0         # MW, 0 means no baseline gen
   B:
     load: 20
     alpha: 0.6
+    res_cap: 18
     base_gen_max: 15
   C:
     load: 8
     alpha: 0.3
+    res_cap: 12
     base_gen_max: 0
 
 lines:

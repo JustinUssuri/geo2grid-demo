@@ -102,9 +102,9 @@ To connect Demo1 to Demo2, we:
      - \( \alpha_n ∈ [0, 1] \) (1 = best resource, 0 = worst).
 
 3. **Map resource quality to RES potential**  
-   - Define a nominal maximum RES capacity \( \overline{G}^{\text{RES}} \) (same for all nodes).
-   - Node-level maximum RES capacity becomes:
-     - \( \overline{G}^{\text{RES}}_n = \alpha_n \cdot \overline{G}^{\text{RES}} \)
+   - Define node-level installable caps \( \overline{G}^{\text{RES}}_n \) (can differ by node).
+   - Effective RES dispatch cap becomes:
+     - \( \overline{G}^{\text{RES,eff}}_n = \alpha_n \cdot \overline{G}^{\text{RES}}_n \)
    - Intuition:
      - Node A (high suitability) → large usable RES potential.
      - Node C (low suitability) → small RES potential.
@@ -119,13 +119,13 @@ It only needs **three numbers \( \alpha_A, \alpha_B, \alpha_C \)** that encode D
 Let \( n \in \{A, B, C\} \) and \( \ell \in \{A\!\!-\!B, B\!\!-\!C, A\!\!-\!C\} \). Single time slice; add index \( t \) if using multiple slices.
 
 **Parameters**
-- \( L_n \): load at node \( n \).
-- \( \alpha_n \in [0, 1] \): resource factor at node \( n \).
-- \( \overline{G}^{\text{RES}} \): baseline RES cap (shared before scaling).
-- \( \overline{G}^{\text{base}}_n \): baseline gen cap (optional, can be 0).
-- \( F^{\max}_\ell \): line thermal limit.
-- \( x_\ell \): line reactance (use \( b_\ell = 1/x_\ell \) if preferred).
-- \( \lambda \): penalty coefficient for unmet load (large number).
+- \( L_n \): load at node \( n \) (YAML: `nodes.*.load`).
+- \( \alpha_n \in [0, 1] \): resource quality / derate factor at node \( n \) (YAML: `nodes.*.alpha`).
+- \( \overline{G}^{\text{RES}}_n \): node-level RES installable cap before derate (YAML: `nodes.*.res_cap`).
+- \( \overline{G}^{\text{base}}_n \): baseline gen cap (YAML: `nodes.*.base_gen_max`, can be 0).
+- \( F^{\max}_\ell \): line thermal limit (YAML: `lines.*.f_max`).
+- \( x_\ell \): line reactance (use \( b_\ell = 1/x_\ell \) if preferred; YAML: `lines.*.x`).
+- \( \lambda \): penalty coefficient for unmet load (YAML: `globals.penalty_unserved`, large number).
 
 **Decision variables**
 - \( g^{\text{RES}}_n \ge 0 \): RES dispatch.
@@ -133,31 +133,39 @@ Let \( n \in \{A, B, C\} \) and \( \ell \in \{A\!\!-\!B, B\!\!-\!C, A\!\!-\!C\} 
 - \( f_\ell \): flow on line \( \ell \) (signed, from first to second node).
 - \( \theta_n \): voltage angle at node \( n \) (relative).
 - \( U_n \ge 0 \): unmet load.
-- Optional \( C_n \ge 0 \): RES curtailment (if you want to track spilled energy explicitly).
 
 **Constraints**
-- RES cap: \( 0 \le g^{\text{RES}}_n \le \alpha_n \, \overline{G}^{\text{RES}} \).
+- RES cap: \( 0 \le g^{\text{RES}}_n \le \alpha_n \, \overline{G}^{\text{RES}}_n \).
 - Baseline cap: \( 0 \le g^{\text{base}}_n \le \overline{G}^{\text{base}}_n \).
 - Power balance (per node):  
-  \( g^{\text{base}}_n + g^{\text{RES}}_n + \sum_{\ell \in \text{in}(n)} f_\ell - \sum_{\ell \in \text{out}(n)} f_\ell - L_n - U_n - C_n = 0 \).
-  - If you skip curtailment, drop \( C_n \) (dispatch stays within cap anyway).
+  \( g^{\text{base}}_n + g^{\text{RES}}_n + \sum_{\ell \in \text{in}(n)} f_\ell - \sum_{\ell \in \text{out}(n)} f_\ell - L_n - U_n = 0 \).
+  - Oversupply is naturally avoided by the RES/baseline caps; no explicit curtailment variable in v0.
 - DC flow: for each line \( \ell = i\!-\!j \), \( f_\ell = (\theta_i - \theta_j)/x_\ell \).
 - Line limits: \( -F^{\max}_\ell \le f_\ell \le F^{\max}_\ell \).
-- Angle reference: fix one node (e.g., \( \theta_A = 0 \)) to anchor angles.
+- Angle reference: fix one node (e.g., set \( \theta_A = 0 \)) to anchor angles and keep flows unique.
 
 **Objective**
 - Minimise total unmet load:  
   \( \min \sum_n \lambda \, U_n \)  
-  Optional extras: add baseline cost \( c^{\text{base}}_n g^{\text{base}}_n \) or a tiny cost on \( C_n \) if modeling curtailment.
+  Optional extras: add baseline cost \( c^{\text{base}}_n g^{\text{base}}_n \) if modeling fuel costs later.
 
 **How to read/use this**
 - The only “expensive” thing is \( U_n \), so the solver tries to serve load within line limits and RES/baseline caps.
-- Allowing \( g^{\text{RES}}_n \) to vary up to its cap already handles oversupply; \( C_n \) is just a bookkeeping variable if you want explicit curtailment.
-- With multiple time slices, add index \( t \) to \( L, g, f, U, C \) and weight each slice in the objective by its duration/weight.
+- Allowing \( g^{\text{RES}}_n \) to vary up to its cap already handles oversupply (no explicit curtailment variable). Node RES caps are static “installable” limits; alpha scales them by resource quality.
+- With multiple time slices, add index \( t \) to \( L, g, f, U \) and weight each slice in the objective by its duration/weight.
 
 ---
 
-## 6. Next steps and planned extensions
+## 6. Minimal v0 implementation choices (practical)
+- **Time handling**: single time slice (`time_slices[0]` in YAML) to validate the balance/flow structure.
+- **Inputs**: YAML-only parameters for v0; keep names aligned with `configs/demo2_toy.yml` (node-level `res_cap` + `alpha` for derate, no global RES baseline).
+- **Engine**: pure Python script skeleton (no external solver yet) to wire data → constraints.
+- **Objective**: only unmet-load penalty; add other cost terms later once the flow is stable.
+- **Angle anchor**: set \( \theta_A = 0 \) by convention to make DC flows unique.
+
+---
+
+## 7. Next steps and planned extensions
 
 This v0.1 document deliberately stops at the conceptual level.  
 Future steps:

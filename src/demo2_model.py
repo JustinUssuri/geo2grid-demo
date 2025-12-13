@@ -1,17 +1,19 @@
 """Skeleton for Demo2 three-node power system model.
 
 This placeholder maps to docs/design.md and docs/architecture.mmd.
-- read_params: load YAML/CSV toy inputs (loads, lines, alphas).
+- read_params: load YAML toy inputs (handled in params.py).
 - build_model: prepare balance + DC flow constraints.
 - run: solve the tiny scenario and emit tables/plots (TBD).
 """
 
 from __future__ import annotations
 
+from params import read_params
 
-def read_params(path: str) -> dict:
-    """Load parameter file (stub)."""
-    raise NotImplementedError("Implement YAML/CSV parsing for Demo2 params")
+# Tiny step goal/IO (per dev guidelines):
+# Goal: use parsed params to prepare DC balance structures (next steps).
+# Inputs: path to YAML parsed via params.read_params.
+# Outputs: placeholder for model structures; solver hookup pending.
 
 
 def build_model(params: dict):
