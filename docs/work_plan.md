@@ -30,7 +30,7 @@ Goal: Have a clean conceptual model for a 3-node A–B–C power system that can
 - [x] Define mapping: external siting results → node resource quality factors (α_A, α_B, α_C)
 - [x] Create `demo2_design.md` with v0.1 conceptual model
 - [x] Add simple mathematical formulation (variables / constraints / objective)
-- [ ] Add rough numeric example (toy numbers for loads, capacities)
+- [x] Add rough numeric example (toy numbers for loads, capacities)
 - [x] Decide implementation path: custom Python vs PyPSA
 
 ---
@@ -68,9 +68,11 @@ Goal: Make Demo2 useful as a **storytelling and application** tool.
 > This section should contain **at most 3–5 active tasks**.  
 > When something is done, move it to the relevant milestone section and replace it with a new small task.
 
-- [ ] Flesh out `build_model` with incidence/balance placeholders and a simple self-check print (no solver yet).
-- [ ] Add a lightweight CLI/run mode to print parsed caps/loads/alphas for sanity checks.
-- [ ] Draft a short README/notes snippet on env setup (`conda env create -f environment.yml`) and running tests (`pytest tests/test_params.py`).
+- [x] Flesh out `build_model` with incidence/balance placeholders and a simple self-check print (no solver yet).
+- [x] Add a lightweight CLI/run mode to print parsed caps/loads/alphas for sanity checks.
+- [x] Draft a short README/notes snippet on env setup (`conda env create -f environment.yml`) and running tests (`pytest tests/test_params.py`).
+- [x] Add a rough numeric example (toy numbers for loads, capacities) to `docs/design.md`.
+- [x] Produce a tiny scenario summary table (e.g., forward DC outputs) under `results/`.
 
 ---
 
@@ -88,6 +90,9 @@ These are templates Codex can copy-paste when creating new entries.
 ---
 
 ## 4. Daily Log
+
+### 2025-12-21
+- [x] Added a toy numeric example to `docs/design.md` and a forward DC demo table under `results/`.
 
 ### 2025-12-14
 - [x] Rebuilt YAML parsing with pydantic models (globals/nodes/lines/time_slices), keeping the dict interface stable for `demo2_model.py`.

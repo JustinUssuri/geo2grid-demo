@@ -2,7 +2,10 @@ AI: do not modify this file; for developer use only.
 
 Summarize today’s progress and update work_plan，and push to github.
 
-Generate a prompt that carries current context for the next session.
+根据工作计划给出今日的工作内容      
 
 Follow dev_guidelines.md.
 Before working, list a plan first—do not execute immediately.
+
+给出你build model的思路，为什么这么做，如果是我该如何思考想到你要做的这些
+

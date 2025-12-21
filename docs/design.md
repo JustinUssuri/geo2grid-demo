@@ -127,6 +127,17 @@ Let \( n \in \{A, B, C\} \) and \( \ell \in \{A\!\!-\!B, B\!\!-\!C, A\!\!-\!C\} 
 - \( x_\ell \): line reactance (use \( b_\ell = 1/x_\ell \) if preferred; YAML: `lines.*.x`).
 - \( \lambda \): penalty coefficient for unmet load (YAML: `globals.penalty_unserved`, large number).
 
+**Toy numeric example (from `configs/demo2_toy.yml`)**
+- Nodes:
+  - A: load=10, res_cap=25, alpha=0.9 (res_derated=22.5), base_gen_max=0
+  - B: load=20, res_cap=18, alpha=0.6 (res_derated=10.8), base_gen_max=15
+  - C: load=8, res_cap=12, alpha=0.3 (res_derated=3.6), base_gen_max=0
+- Lines:
+  - A-B: f_max=15, x=0.1
+  - B-C: f_max=15, x=0.1
+  - A-C: f_max=10, x=0.2
+- Time slice: t1 (weight=1.0)
+
 **Decision variables**
 - \( g^{\text{RES}}_n \ge 0 \): RES dispatch.
 - \( g^{\text{base}}_n \ge 0 \): baseline dispatch.
@@ -162,6 +173,7 @@ Let \( n \in \{A, B, C\} \) and \( \ell \in \{A\!\!-\!B, B\!\!-\!C, A\!\!-\!C\} 
 - **Engine**: pure Python script skeleton (no external solver yet) to wire data → constraints.
 - **Objective**: only unmet-load penalty; add other cost terms later once the flow is stable.
 - **Angle anchor**: set \( \theta_A = 0 \) by convention to make DC flows unique.
+- **Forward DC sanity**: compute \( \theta \) and \( f \) from a toy net injection using `dc_flow.solve_theta_from_injection`, then print `theta/flow` via `python src/demo2_model.py --forward-dc`.
 
 ---
 
